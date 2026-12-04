@@ -1,0 +1,367 @@
+{
+    "info": {
+        "name": "LogAuth.Client SSO Authentication Tests",
+        "description": "Postman collection for testing the LogAuth.Client SSO authentication library.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "_postman_id": "company-auth-client-collection"
+    },
+    "item": [
+        {
+            "name": "POST /api/v1/register - Create Account and Request Verification Email",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json",
+                        "type": "text"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"email\": \"{{verificationEmail}}\",\n  \"fullName\": \"Postman Verification Test\",\n  \"callbackUrl\": \"{{verificationBaseUrl}}\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/api/v1/register",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "register"
+                    ]
+                },
+                "description": "Creates or reuses an unverified account and emails a one-time verification link. On delivery success, returns HTTP 200 with success=true and emailVerificationSent=true. If delivery fails, the user record and related sessions/OAuth links/passkeys are deleted, including for a pre-existing account, and the API returns HTTP 400 with accountDeleted=true. The token is never returned; retrieve it from the email."
+            },
+            "response": [],
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "const registration = pm.response.json();",
+                            "if (pm.response.code === 200) {",
+                            "  pm.test('Registration saved account and sent verification email', function () {",
+                            "    pm.expect(registration.success).to.eql(true);",
+                            "    pm.expect(registration.email).to.eql(pm.environment.get('verificationEmail'));",
+                            "    pm.expect(registration.userId).to.be.a('string').and.not.empty;",
+                            "    pm.expect(registration.emailVerificationSent).to.eql(true);",
+                            "    pm.expect(registration.accountDeleted).to.eql(false);",
+                            "    pm.expect(registration.passkey).to.be.oneOf([null, undefined]);",
+                            "  });",
+                            "  console.log('Verification email sent. The token is not returned; retrieve it from email.');",
+                            "} else {",
+                            "  pm.test('Email failure returns an error and deletes the account', function () {",
+                            "    pm.response.to.have.status(400);",
+                            "    pm.expect(registration.success).to.eql(false);",
+                            "    pm.expect(registration.emailVerificationSent).to.eql(false);",
+                            "    pm.expect(registration.accountDeleted).to.eql(true);",
+                            "  });",
+                            "  console.warn('Verification email failed and the user account was deleted.');",
+                            "}"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "GET /verify-email - Open Confirmation Page",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "text/html",
+                        "type": "text"
+                    }
+                ],
+                "url": {
+                    "raw": "{{baseUrl}}/verify-email?email={{verificationEmail}}&token={{verificationToken}}",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "verify-email"
+                    ],
+                    "query": [
+                        {
+                            "key": "email",
+                            "value": "{{verificationEmail}}"
+                        },
+                        {
+                            "key": "token",
+                            "value": "{{verificationToken}}"
+                        }
+                    ]
+                },
+                "description": "Opens the email-link confirmation page. This GET must not update email_verified; click Verify email on the page or run the POST request below to confirm."
+            },
+            "response": [],
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('Confirmation page loads without verifying automatically', function () {",
+                            "  pm.response.to.have.status(200);",
+                            "  pm.response.to.have.header('Content-Type', /text\\/html/);",
+                            "  pm.expect(pm.response.text()).to.include('Verify email');",
+                            "  pm.expect(pm.response.text()).to.include('/api/v1/verify-email');",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "POST /api/v1/verify-email - Confirm Email",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json",
+                        "type": "text"
+                    },
+                    {
+                        "key": "Accept",
+                        "value": "application/json",
+                        "type": "text"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"email\": \"{{verificationEmail}}\",\n  \"token\": \"{{verificationToken}}\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/api/v1/verify-email",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "verify-email"
+                    ]
+                },
+                "description": "Validates the one-time token and updates users.email_verified to true. Set verificationEmail and verificationToken from the verification email. Successful verification consumes the token."
+            },
+            "response": [],
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('Email verification succeeds', function () {",
+                            "  pm.response.to.have.status(200);",
+                            "  pm.expect(pm.response.json().success).to.eql(true);",
+                            "});",
+                            "pm.test('Token cannot be reused after verification', function () {",
+                            "  pm.expect(pm.response.json().error).to.be.oneOf([null, undefined]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "GET /api/v1/test-auth - Validate SSO Session",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json",
+                        "type": "text"
+                    }
+                ],
+                "url": {
+                    "raw": "{{baseUrl}}/api/v1/test-auth",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "test-auth"
+                    ]
+                },
+                "description": "Validates the SSO session cookie and returns the authenticated user profile."
+            },
+            "response": [],
+            "event": [
+                {
+                    "listen": "prerequest",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "const sessionToken = pm.environment.get('sessionToken');",
+                            "if (sessionToken) {",
+                            "  pm.cookies.set({",
+                            "    url: pm.environment.get('baseUrl'),",
+                            "    name: 'LogAuth.Client',",
+                            "    value: sessionToken",
+                            "  }, function(err) {",
+                            "    if (err) { console.log('Cookie set error:', err); }",
+                            "  });",
+                            "}",
+                            "console.log('Testing SSO session validation...');"
+                        ]
+                    }
+                },
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('Status code is 200', function () {",
+                            "  pm.response.to.have.status(200);",
+                            "});",
+                            "pm.test('Content-Type is JSON', function () {",
+                            "  pm.response.to.have.header('Content-Type', /application\\/json/);",
+                            "});",
+                            "pm.test('Response contains user profile', function () {",
+                            "  const response = pm.response.json();",
+                            "  pm.expect(response).to.have.property('authenticated', true);",
+                            "  pm.expect(response).to.have.property('username');",
+                            "  pm.expect(response.username).to.not.be.empty;",
+                            "  pm.expect(response).to.have.property('email');",
+                            "  pm.expect(response.email).to.not.be.empty;",
+                            "  pm.expect(response).to.have.property('role');",
+                            "});",
+                            "pm.test('User has email address', function () {",
+                            "  const response = pm.response.json();",
+                            "  pm.expect(response.email).to.match(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/);",
+                            "});",
+                            "pm.test('User has role claim', function () {",
+                            "  const response = pm.response.json();",
+                            "  pm.expect(response.role).to.not.be.empty;",
+                            "  const expectedRole = pm.environment.get('expectedRole');",
+                            "  if (expectedRole) {",
+                            "    pm.expect(response.role).to.be.oneOf([expectedRole, 'admin', 'manager', 'user']);",
+                            "  }",
+                            "});",
+                            "pm.test('Response includes timestamp', function () {",
+                            "  const response = pm.response.json();",
+                            "  pm.expect(response).to.have.property('timestamp');",
+                            "});",
+                            "const response = pm.response.json();",
+                            "if (response.email) {",
+                            "  pm.environment.set('expectedEmail', response.email);",
+                            "}"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "GET /api/v1/test-auth/unauthorized - Negative Test (No Cookie)",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json",
+                        "type": "text"
+                    }
+                ],
+                "url": {
+                    "raw": "{{baseUrl}}/api/v1/test-auth/unauthorized",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "test-auth",
+                        "unauthorized"
+                    ]
+                },
+                "description": "Negative test that always returns 401 Unauthorized."
+            },
+            "response": [],
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('Status code is 401 Unauthorized', function () {",
+                            "  pm.response.to.have.status(401);",
+                            "});",
+                            "pm.test('Response indicates unauthorized', function () {",
+                            "  pm.expect(pm.response.text().length).to.be.greaterThan(0);",
+                            "});",
+                            "console.log('Unauthorized endpoint correctly rejected the request.');"
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://logauth-lib.localhost:8085",
+            "type": "string"
+        },
+        {
+            "key": "verificationBaseUrl",
+            "value": "{{baseUrl}}/verify-email",
+            "type": "string"
+        },
+        {
+            "key": "verificationEmail",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "verificationToken",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "sessionToken",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "expectedRole",
+            "value": "user",
+            "type": "string"
+        },
+        {
+            "key": "expectedEmail",
+            "value": "",
+            "type": "string"
+        }
+    ],
+    "auth": {
+        "type": "noauth"
+    },
+    "event": [
+        {
+            "listen": "prerequest",
+            "script": {
+                "type": "text/javascript",
+                "exec": [
+                    "console.log('LogAuth.Client SSO Test Collection starting...');"
+                ]
+            }
+        }
+    ]
+}

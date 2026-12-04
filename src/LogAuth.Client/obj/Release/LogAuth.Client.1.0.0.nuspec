@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd">
+  <metadata>
+    <id>LogAuth.Client</id>
+    <version>1.0.0</version>
+    <authors>Company</authors>
+    <description>Reusable SSO client library for validating sessions from a central Node.js + Better Auth authentication server. Resolves User.Identity.Name to the user's verified email and supports RBAC via ClaimTypes.Role.</description>
+    <tags>sso oauth authentication auth better-auth dotnet net9</tags>
+    <repository type="git" />
+    <dependencies>
+      <group targetFramework="net9.0">
+        <dependency id="Microsoft.EntityFrameworkCore" version="9.0.2" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.EntityFrameworkCore.Relational" version="9.0.2" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.Extensions.Http" version="9.0.0" exclude="Build,Analyzers" />
+        <dependency id="Npgsql.EntityFrameworkCore.PostgreSQL" version="9.0.2" exclude="Build,Analyzers" />
+      </group>
+    </dependencies>
+    <frameworkReferences>
+      <group targetFramework="net9.0">
+        <frameworkReference name="Microsoft.AspNetCore.App" />
+      </group>
+    </frameworkReferences>
+  </metadata>
+  <files>
+    <file src="D:\PROJECTS\LogAuth-lib\src\LogAuth.Client\bin\Release\net9.0\LogAuth.Client.runtimeconfig.json" target="lib\net9.0\LogAuth.Client.runtimeconfig.json" />
+    <file src="D:\PROJECTS\LogAuth-lib\src\LogAuth.Client\bin\Release\net9.0\LogAuth.Client.dll" target="lib\net9.0\LogAuth.Client.dll" />
+    <file src="D:\PROJECTS\LogAuth-lib\src\LogAuth.Client\bin\Release\net9.0\LogAuth.Client.xml" target="lib\net9.0\LogAuth.Client.xml" />
+  </files>
+</package>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LogAuth SSO Login</title>
+    <meta name="description" content="Single Sign-On login page with email/passkey, Google, and Facebook authentication">
+    <link rel="icon" href="assets/company-logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/style.css?v=20261127-compact-login">
+</head>
+<body>
+    <main class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <img src="assets/company-logo.svg" alt="LogAuth logo" class="company-logo" onerror="this.style.display='none'">
+                <h1>Sign in to LogAuth</h1>
+                <p class="login-subtitle">Choose your sign-in method</p>
+            </div>
+
+            <!-- Tab switcher: Sign in / Create account -->
+            <div class="auth-tabs" id="authTabs">
+                <!-- Sign in panel (visible by default) -->
+                <div class="auth-panel active" id="signInPanel">
+                    <h3 class="section-title">Sign in with Email</h3>
+
+                    <div class="form-group">
+                        <label for="emailInput" class="form-label">Email Address</label>
+                        <input type="email" id="emailInput" class="form-input" placeholder="you@example.com" autocomplete="email">
+                    </div>
+
+                    <div class="passkey-actions" id="passkeyActions" style="display: none;">
+                        <div class="form-group">
+                            <label for="passkeyInput" class="form-label">6-Digit Passkey</label>
+                            <input type="text" id="passkeyInput" class="form-input" placeholder="123456" inputmode="numeric" autocomplete="one-time-code">
+                        </div>
+                        <button type="button" class="btn-primary btn-block" id="btnLoginWithPasskey" disabled>
+                            Sign in with Passkey
+                        </button>
+                    </div>
+
+                    <button type="button" class="btn-secondary btn-block" id="btnRequestPasskey">
+                        Request Passkey
+                    </button>
+
+                    <p id="passkeyStatus" class="status-message"></p>
+                    <p id="newAccountPrompt" class="new-account-prompt" role="status" aria-live="polite" hidden>
+                        If you don't have an account yet, <a href="#" id="linkToCreateAccountFromPasskey">create one</a>.
+                    </p>
+
+                    <div class="divider">
+                        <span>or</span>
+                    </div>
+
+                    <h3 class="section-title">Sign in with Social Account</h3>
+                    <div class="provider-buttons">
+                        <button type="button" class="btn-provider btn-google" id="btnGoogle" aria-label="Continue with Google">
+                            <img src="assets/google-icon.svg" alt="Google" class="provider-icon" onerror="this.style.display='none'">
+                            <span class="provider-text">Continue with Google</span>
+                        </button>
+                        <button type="button" class="btn-provider btn-facebook" id="btnFacebook" aria-label="Continue with Facebook">
+                            <img src="assets/facebook-icon.svg" alt="Facebook" class="provider-icon" onerror="this.style.display='none'">
+                            <span class="provider-text">Continue with Facebook</span>
+                        </button>
+                    </div>
+
+                    <p class="login-status" id="loginStatus" role="status" aria-live="polite"></p>
+
+                    <p class="tab-toggle" style="margin-top: 8px; text-align: center; font-size: 13px;">
+                        Don't have an account? <a href="#" id="linkToCreateAccount" style="color: var(--color-primary); text-decoration: none; cursor: pointer; font-weight: 600;">Create an account</a>
+                    </p>
+                </div>
+
+                <!-- Create account panel (hidden by default) -->
+                <div class="auth-panel" id="createAccountPanel" style="display: none;">
+                    <h3 class="section-title">Create an account</h3>
+                    <form id="createAccountForm" style="display: flex; flex-direction: column; gap: 12px; width: 100%;">
+                        <div style="display: flex; flex-direction: column; gap: 6px;">
+                            <label style="display: block; font-size: 13px; font-weight: 500; color: var(--color-text-primary);">First Name</label>
+                            <input type="text" id="firstName" class="form-input" placeholder="John" style="padding: 10px 12px; font-size: 14px;" required>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 6px;">
+                            <label style="display: block; font-size: 13px; font-weight: 500; color: var(--color-text-primary);">Last Name</label>
+                            <input type="text" id="lastName" class="form-input" placeholder="Doe" style="padding: 10px 12px; font-size: 14px;" required>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 6px;">
+                            <label style="display: block; font-size: 13px; font-weight: 500; color: var(--color-text-primary);">Email Address</label>
+                            <input type="email" id="accountEmail" class="form-input" placeholder="john@example.com" style="padding: 10px 12px; font-size: 14px;" required>
+                        </div>
+                        <p id="createAccountStatus" class="status-message" style="margin: 0; font-size: 13px; display: none;"></p>
+                        <button type="button" id="btnCreateAccount" style="padding: 12px; border: none; border-radius: var(--radius-md); font-size: 14px; font-weight: 600; cursor: pointer; background: var(--color-primary); color: #ffffff; transition: var(--transition); margin-top: 4px;">
+                            Create Account
+                        </button>
+                        <p id="createAccountLoginLink" style="margin-top: 12px; font-size: 13px; color: var(--color-text-secondary); text-align: center; display: none;">
+                            Already have an account? <a href="#" id="linkToPasskeyLoginFromCreate" style="color: var(--color-primary); text-decoration: none; cursor: pointer; font-weight: 600;">Log in with passkey</a>
+                        </p>
+                    </form>
+                    <p class="tab-toggle" style="margin-top: 16px; text-align: center; font-size: 13px;">
+                        Already have an account? <a href="#" id="linkToSignInFromCreate" style="color: var(--color-primary); text-decoration: none; cursor: pointer; font-weight: 600;">Back to sign in</a>
+                    </p>
+                </div>
+            </div>
+
+            <div class="login-footer">
+                <p style="font-size: 11px; color: var(--color-text-secondary); text-align: center; margin: 0;">
+                    By signing in, you agree to our <a href="#" class="link">Terms of Service</a> and <a href="#" class="link">Privacy Policy</a>.
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/auth.js?v=20261128-passkey-paste-spacing"></script>
+</body>
+</html>

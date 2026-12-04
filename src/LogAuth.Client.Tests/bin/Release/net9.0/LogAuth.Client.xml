@@ -1,0 +1,752 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>LogAuth.Client</name>
+    </assembly>
+    <members>
+        <member name="T:LogAuth.Client.AuthService.IAuthService">
+            <summary>
+            Service contract for validating SSO sessions against the central authentication server.
+            </summary>
+        </member>
+        <member name="M:LogAuth.Client.AuthService.IAuthService.ValidateSessionAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Validates a session token by calling the central authentication server.
+            </summary>
+            <param name="token">The session token to validate.</param>
+            <param name="cancellationToken">A cancellation token to observe while waiting for the task to complete.</param>
+            <returns>A task that represents the asynchronous validation operation. The result contains the validation outcome and user profile.</returns>
+        </member>
+        <member name="T:LogAuth.Client.AuthService.NodeAuthService">
+            <summary>
+            HTTP-based implementation of <see cref="T:LogAuth.Client.AuthService.IAuthService"/> that calls the central
+            Node.js + Better Auth authentication server to validate session tokens.
+            </summary>
+        </member>
+        <member name="M:LogAuth.Client.AuthService.NodeAuthService.#ctor(System.Net.Http.HttpClient,Microsoft.Extensions.Logging.ILogger{LogAuth.Client.AuthService.NodeAuthService})">
+            <summary>
+            Initializes a new instance of the <see cref="T:LogAuth.Client.AuthService.NodeAuthService"/> class.
+            </summary>
+            <param name="httpClient">The HTTP client configured with the auth server base address.</param>
+            <param name="logger">The logger for structured logging.</param>
+        </member>
+        <member name="M:LogAuth.Client.AuthService.NodeAuthService.ValidateSessionAsync(System.String,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:LogAuth.Client.Data.AuthDbContext">
+            <summary>
+            Entity Framework Core DbContext for the SSO authentication database.
+            Manages users, OAuth accounts, and sessions in PostgreSQL.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Data.AuthDbContext.Users">
+            <summary>
+            Users table - email is the primary unique identifier.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Data.AuthDbContext.OAuthAccounts">
+            <summary>
+            OAuth accounts table - links Google/Facebook accounts to users.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Data.AuthDbContext.Sessions">
+            <summary>
+            Sessions table - stores active session tokens for validation and revocation.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Data.AuthDbContext.Passkeys">
+            <summary>
+            Passkeys table - stores 6-digit passkeys for email-based authentication.
+            </summary>
+        </member>
+        <member name="M:LogAuth.Client.Data.AuthDbContext.#ctor(Microsoft.EntityFrameworkCore.DbContextOptions{LogAuth.Client.Data.AuthDbContext})">
+            <summary>
+            Initializes a new instance of the <see cref="T:LogAuth.Client.Data.AuthDbContext"/> class.
+            </summary>
+            <param name="options">The DbContext options.</param>
+        </member>
+        <member name="M:LogAuth.Client.Data.AuthDbContext.OnModelCreating(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc/>
+        </member>
+        <member name="T:LogAuth.Client.Data.AuthDbContextFactory">
+            <summary>
+            Design-time factory for AuthDbContext to enable EF Core migrations.
+            </summary>
+        </member>
+        <member name="M:LogAuth.Client.Data.AuthDbContextFactory.CreateDbContext(System.String[])">
+            <inheritdoc/>
+        </member>
+        <member name="T:LogAuth.Client.Data.DatabaseInitializer">
+            <summary>
+            Initializes the PostgreSQL database: creates the database if it doesn't exist
+            and enables the uuid-ossp extension for UUID generation.
+            </summary>
+        </member>
+        <member name="M:LogAuth.Client.Data.DatabaseInitializer.InitializeAsync(System.Threading.CancellationToken)">
+            <summary>
+            Ensures the target database exists and the uuid-ossp extension is enabled.
+            Connects to the default 'postgres' database to create the target database.
+            </summary>
+        </member>
+        <member name="T:LogAuth.Client.Data.IPasskeyEmailSender">
+            <summary>
+            Sends one-time passkeys and email verification tokens to their account email address.
+            </summary>
+        </member>
+        <member name="M:LogAuth.Client.Data.IPasskeyEmailSender.SendVerificationEmailAsync(System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Sends a one-time email verification token to the user's email address.
+            </summary>
+            <param name="emailAddress">The recipient's email address.</param>
+            <param name="token">The verification token.</param>
+            <param name="callbackUrl">The URL the user should visit to complete verification.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+        </member>
+        <member name="T:LogAuth.Client.Data.IPasskeyService">
+            <summary>
+            Service contract for passkey operations: generation, validation, and consumption.
+            </summary>
+        </member>
+        <member name="M:LogAuth.Client.Data.IPasskeyService.GeneratePasskeyAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Generates a new 6-digit passkey for the specified user.
+            </summary>
+            <param name="userId">The user ID to generate a passkey for.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>The generated passkey code.</returns>
+        </member>
+        <member name="M:LogAuth.Client.Data.IPasskeyService.ValidateAndConsumePasskeyAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Validates and consumes a passkey for the specified user.
+            Marks the passkey as used upon successful validation.
+            </summary>
+            <param name="userId">The user ID to validate the passkey for.</param>
+            <param name="code">The 6-digit passkey code.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>True if the passkey is valid and was consumed; false otherwise.</returns>
+        </member>
+        <member name="M:LogAuth.Client.Data.IPasskeyService.InvalidatePasskeyAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Marks a passkey as used so it cannot be redeemed.
+            </summary>
+        </member>
+        <member name="T:LogAuth.Client.Data.IRegistrationService">
+            <summary>
+            Service contract for user registration operations.
+            </summary>
+        </member>
+        <member name="M:LogAuth.Client.Data.IRegistrationService.RegisterAsync(LogAuth.Client.DTOs.RegisterRequest,System.Threading.CancellationToken)">
+            <summary>
+            Registers a user and sends an email verification token.
+            </summary>
+            <param name="request">The registration request.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>Registration result. A passkey is issued only after email verification.</returns>
+        </member>
+        <member name="M:LogAuth.Client.Data.IRegistrationService.RequestPasskeyAsync(LogAuth.Client.DTOs.RequestPasskeyRequest,System.Threading.CancellationToken)">
+            <summary>
+            Requests a new passkey for an existing user (for login).
+            </summary>
+            <param name="request">The passkey request containing the user's email.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>Passkey request result.</returns>
+        </member>
+        <member name="M:LogAuth.Client.Data.IRegistrationService.LoginWithPasskeyAsync(LogAuth.Client.DTOs.LoginWithPasskeyRequest,System.Threading.CancellationToken)">
+            <summary>
+            Authenticates a user with email and passkey, creating a session.
+            </summary>
+            <param name="request">The login request with email and passkey.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>Login result with session token if successful.</returns>
+        </member>
+        <member name="M:LogAuth.Client.Data.IRegistrationService.VerifyEmailAsync(LogAuth.Client.DTOs.VerifyEmailRequest,System.Threading.CancellationToken)">
+            <summary>
+            Verifies a user's email address using a one-time verification token.
+            After verification, the user can log in with passkey, Google, or Facebook.
+            </summary>
+            <param name="request">The email verification request.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>Verification result.</returns>
+        </member>
+        <member name="T:LogAuth.Client.Data.ISessionValidationService">
+            <summary>
+            Service contract for validating SSO sessions directly against PostgreSQL using EF Core.
+            </summary>
+        </member>
+        <member name="M:LogAuth.Client.Data.ISessionValidationService.ValidateSessionAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Validates a session token against the PostgreSQL database.
+            </summary>
+            <param name="token">The session token to validate.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>Authentication result with user profile if valid.</returns>
+        </member>
+        <member name="T:LogAuth.Client.Data.Migrations.InitialCreate">
+            <inheritdoc />
+        </member>
+        <member name="M:LogAuth.Client.Data.Migrations.InitialCreate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:LogAuth.Client.Data.Migrations.InitialCreate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:LogAuth.Client.Data.Migrations.InitialCreate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:LogAuth.Client.Data.Migrations.AddPasskeysTable">
+            <inheritdoc />
+        </member>
+        <member name="M:LogAuth.Client.Data.Migrations.AddPasskeysTable.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:LogAuth.Client.Data.Migrations.AddPasskeysTable.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:LogAuth.Client.Data.Migrations.AddPasskeysTable.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:LogAuth.Client.Data.Migrations.AddEmailVerificationColumns">
+            <inheritdoc />
+        </member>
+        <member name="M:LogAuth.Client.Data.Migrations.AddEmailVerificationColumns.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:LogAuth.Client.Data.Migrations.AddEmailVerificationColumns.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:LogAuth.Client.Data.OAuthAccount">
+            <summary>
+            Represents a linked OAuth account (Google or Facebook) for a user.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Data.OAuthAccount.User">
+            <summary>
+            The user this OAuth account belongs to.
+            </summary>
+        </member>
+        <member name="T:LogAuth.Client.Data.Passkey">
+            <summary>
+            Represents a 6-digit passkey for email-based authentication.
+            Passkeys are single-use, short-lived codes generated during registration or login.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Data.Passkey.User">
+            <summary>
+            The user this passkey belongs to.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Data.Passkey.IsValid">
+            <summary>
+            Indicates whether the passkey is still valid (not expired, not used).
+            </summary>
+        </member>
+        <member name="T:LogAuth.Client.Data.PasskeyEmailOptions">
+            <summary>
+            SMTP settings used to deliver one-time passkeys.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Data.PasskeyEmailOptions.SmtpBoxApiKey">
+            <summary>
+            SMTPBox API key for authentication and delivery tracking.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Data.PasskeyEmailOptions.SmtpBoxInboxId">
+            <summary>
+            SMTPBox inbox ID to associate emails with a specific inbox.
+            </summary>
+        </member>
+        <member name="T:LogAuth.Client.Data.PasskeyService">
+            <summary>
+            Implementation of <see cref="T:LogAuth.Client.Data.IPasskeyService"/> that generates and validates
+            6-digit numeric passkeys stored in PostgreSQL.
+            </summary>
+        </member>
+        <member name="F:LogAuth.Client.Data.PasskeyService.DefaultExpirationMinutes">
+            <summary>
+            Default passkey expiration window in minutes (10 minutes).
+            </summary>
+        </member>
+        <member name="M:LogAuth.Client.Data.PasskeyService.#ctor(LogAuth.Client.Data.AuthDbContext,Microsoft.Extensions.Logging.ILogger{LogAuth.Client.Data.PasskeyService})">
+            <summary>
+            Initializes a new instance of the <see cref="T:LogAuth.Client.Data.PasskeyService"/> class.
+            </summary>
+            <param name="dbContext">The authentication database context.</param>
+            <param name="logger">The logger for structured logging.</param>
+        </member>
+        <member name="M:LogAuth.Client.Data.PasskeyService.GeneratePasskeyAsync(System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:LogAuth.Client.Data.PasskeyService.ValidateAndConsumePasskeyAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:LogAuth.Client.Data.PasskeyService.InvalidatePasskeyAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:LogAuth.Client.Data.PostgresConnection">
+            <summary>
+            Builds a PostgreSQL connection string from environment variables.
+            Never hardcodes database credentials per security policy.
+            </summary>
+        </member>
+        <member name="M:LogAuth.Client.Data.PostgresConnection.GetConnectionString">
+            <summary>
+            Gets the PostgreSQL connection string from environment variables.
+            </summary>
+            <returns>A Npgsql connection string.</returns>
+        </member>
+        <member name="T:LogAuth.Client.Data.PostgresSessionValidationService">
+            <summary>
+            Validates SSO sessions directly against PostgreSQL using EF Core.
+            Uses transactions for data consistency and checks session expiration.
+            </summary>
+        </member>
+        <member name="M:LogAuth.Client.Data.PostgresSessionValidationService.#ctor(LogAuth.Client.Data.AuthDbContext,Microsoft.Extensions.Logging.ILogger{LogAuth.Client.Data.PostgresSessionValidationService})">
+            <summary>
+            Initializes a new instance of the <see cref="T:LogAuth.Client.Data.PostgresSessionValidationService"/> class.
+            </summary>
+            <param name="dbContext">The authentication database context.</param>
+            <param name="logger">The logger for structured logging.</param>
+        </member>
+        <member name="M:LogAuth.Client.Data.PostgresSessionValidationService.ValidateSessionAsync(System.String,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:LogAuth.Client.Data.RegistrationService">
+            <summary>
+            Implementation of <see cref="T:LogAuth.Client.Data.IRegistrationService"/> for user registration,
+            passkey requests, and passkey-based login.
+            </summary>
+        </member>
+        <member name="M:LogAuth.Client.Data.RegistrationService.#ctor(LogAuth.Client.Data.AuthDbContext,LogAuth.Client.Data.IPasskeyService,LogAuth.Client.Data.IPasskeyEmailSender,Microsoft.Extensions.Logging.ILogger{LogAuth.Client.Data.RegistrationService})">
+            <summary>
+            Initializes a new instance of the <see cref="T:LogAuth.Client.Data.RegistrationService"/> class.
+            </summary>
+        </member>
+        <member name="F:LogAuth.Client.Data.RegistrationService.DefaultVerificationTokenExpirationHours">
+            <summary>
+            Default email verification token expiration window in hours (24 hours).
+            </summary>
+        </member>
+        <member name="T:LogAuth.Client.Data.Session">
+            <summary>
+            Represents an active session token for a user.
+            Supports instant revocation and session validation.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Data.Session.User">
+            <summary>
+            The user this session belongs to.
+            </summary>
+        </member>
+        <member name="T:LogAuth.Client.Data.SmtpPasskeyEmailSender">
+            <summary>
+            Delivers passkeys through a configured SMTP server.
+            </summary>
+        </member>
+        <member name="T:LogAuth.Client.Data.User">
+            <summary>
+            Represents a user in the SSO system. Email is the primary unique identifier.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Data.User.OAuthAccounts">
+            <summary>
+            Linked OAuth accounts for this user.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Data.User.Sessions">
+            <summary>
+            Active sessions for this user.
+            </summary>
+        </member>
+        <member name="T:LogAuth.Client.DTOs.LoginWithPasskeyRequest">
+            <summary>
+            Request DTO for login with email and 6-digit passkey.
+            </summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "P:LogAuth.Client.DTOs.LoginWithPasskeyRequest.Email" -->
+        <!-- Badly formed XML comment ignored for member "P:LogAuth.Client.DTOs.LoginWithPasskeyRequest.Passkey" -->
+        <member name="T:LogAuth.Client.DTOs.LoginWithPasskeyResponse">
+            <summary>
+            Response DTO for passkey login.
+            </summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "P:LogAuth.Client.DTOs.LoginWithPasskeyResponse.Success" -->
+        <!-- Badly formed XML comment ignored for member "P:LogAuth.Client.DTOs.LoginWithPasskeyResponse.SessionToken" -->
+        <!-- Badly formed XML comment ignored for member "P:LogAuth.Client.DTOs.LoginWithPasskeyResponse.User" -->
+        <!-- Badly formed XML comment ignored for member "P:LogAuth.Client.DTOs.LoginWithPasskeyResponse.Error" -->
+        <member name="T:LogAuth.Client.DTOs.RegisterRequest">
+            <summary>
+            Request DTO for user registration with email address.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.RegisterRequest.Email">
+            <summary>
+            The user's email address (used as the primary username).
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.RegisterRequest.FullName">
+            <summary>
+            The user's full name (optional).
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.RegisterRequest.CallbackUrl">
+            <summary>
+            Optional callback URL included in the email verification link.
+            </summary>
+        </member>
+        <member name="T:LogAuth.Client.DTOs.RegisterResponse">
+            <summary>
+            Response DTO for user registration.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.RegisterResponse.Success">
+            <summary>
+            Indicates whether registration was successful.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.RegisterResponse.Passkey">
+            <summary>
+            Legacy property retained for compatibility. Registration does not return a passkey.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.RegisterResponse.UserId">
+            <summary>
+            The user's ID.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.RegisterResponse.Email">
+            <summary>
+            The user's email address.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.RegisterResponse.Error">
+            <summary>
+            Error message if registration failed.
+            </summary>
+        </member>
+        <member name="T:LogAuth.Client.DTOs.RequestPasskeyRequest">
+            <summary>
+            Request DTO for requesting a new passkey for an existing user.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.RequestPasskeyRequest.Email">
+            <summary>
+            The user's email address.
+            </summary>
+        </member>
+        <member name="T:LogAuth.Client.DTOs.RequestPasskeyResponse">
+            <summary>
+            Response DTO for passkey request.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.RequestPasskeyResponse.Success">
+            <summary>
+            Indicates whether the passkey request was handled successfully.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.RequestPasskeyResponse.Message">
+            <summary>
+            User-facing result message.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.RequestPasskeyResponse.Error">
+            <summary>
+            Error message if passkey generation or delivery failed.
+            </summary>
+        </member>
+        <member name="T:LogAuth.Client.DTOs.SessionValidateRequest">
+            <summary>
+            Request DTO for validating a session token with the auth server.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.SessionValidateRequest.Token">
+            <summary>
+            The session token to validate.
+            </summary>
+        </member>
+        <member name="T:LogAuth.Client.DTOs.SessionValidateResponse">
+            <summary>
+            Response DTO from the auth server when validating a session token.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.SessionValidateResponse.IsValid">
+            <summary>
+            Indicates whether the session token is valid.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.SessionValidateResponse.User">
+            <summary>
+            The authenticated user profile, if valid.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.SessionValidateResponse.ExpiresAt">
+            <summary>
+            Session expiration timestamp (UTC).
+            </summary>
+        </member>
+        <member name="T:LogAuth.Client.DTOs.UserProfileDto">
+            <summary>
+            User profile data transfer object returned by the auth server.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.UserProfileDto.Id">
+            <summary>
+            Unique identifier for the user.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.UserProfileDto.Email">
+            <summary>
+            The user's verified email address.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.UserProfileDto.FullName">
+            <summary>
+            The user's full name.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.UserProfileDto.AvatarUrl">
+            <summary>
+            URL to the user's avatar image.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.UserProfileDto.EmailVerified">
+            <summary>
+            Whether the user's email has been verified.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.UserProfileDto.Role">
+            <summary>
+            The user's role (e.g., "admin", "manager", "user").
+            </summary>
+        </member>
+        <member name="T:LogAuth.Client.DTOs.VerifyEmailRequest">
+            <summary>
+            Request DTO for verifying a user's email address using a one-time verification token.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.VerifyEmailRequest.Email">
+            <summary>
+            The user's email address.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.VerifyEmailRequest.Token">
+            <summary>
+            The one-time verification token sent to the user's email address.
+            </summary>
+        </member>
+        <member name="T:LogAuth.Client.DTOs.VerifyEmailResponse">
+            <summary>
+            Response DTO for email verification.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.VerifyEmailResponse.Success">
+            <summary>
+            Indicates whether email verification was successful.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.VerifyEmailResponse.Error">
+            <summary>
+            Error message if verification failed.
+            </summary>
+        </member>
+        <member name="T:LogAuth.Client.Exceptions.SsoAuthenticationException">
+            <summary>
+            Exception thrown when SSO authentication or session validation fails.
+            </summary>
+        </member>
+        <member name="M:LogAuth.Client.Exceptions.SsoAuthenticationException.#ctor">
+            <summary>
+            Initializes a new instance of the <see cref="T:LogAuth.Client.Exceptions.SsoAuthenticationException"/> class.
+            </summary>
+        </member>
+        <member name="M:LogAuth.Client.Exceptions.SsoAuthenticationException.#ctor(System.String)">
+            <summary>
+            Initializes a new instance of the <see cref="T:LogAuth.Client.Exceptions.SsoAuthenticationException"/> class with a specified error message.
+            </summary>
+            <param name="message">The message that describes the error.</param>
+        </member>
+        <member name="M:LogAuth.Client.Exceptions.SsoAuthenticationException.#ctor(System.String,System.Exception)">
+            <summary>
+            Initializes a new instance of the <see cref="T:LogAuth.Client.Exceptions.SsoAuthenticationException"/> class with a specified error message and a reference to the inner exception.
+            </summary>
+            <param name="message">The error message that explains the reason for the exception.</param>
+            <param name="innerException">The exception that is the cause of the current exception.</param>
+        </member>
+        <member name="T:LogAuth.Client.Models.AuthResult">
+            <summary>
+            Result of a session validation operation.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Models.AuthResult.IsValid">
+            <summary>
+            Indicates whether the session is valid.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Models.AuthResult.User">
+            <summary>
+            The authenticated user profile, if the session is valid.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Models.AuthResult.Error">
+            <summary>
+            Error message if validation failed.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Models.AuthResult.ExpiresAt">
+            <summary>
+            Session expiration timestamp (UTC), if available.
+            </summary>
+        </member>
+        <member name="T:LogAuth.Client.Models.SessionValidationResult">
+            <summary>
+            Detailed result from session validation, including raw token info.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Models.SessionValidationResult.IsValid">
+            <summary>
+            Indicates whether the session token is valid.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Models.SessionValidationResult.Token">
+            <summary>
+            The session token that was validated.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Models.SessionValidationResult.User">
+            <summary>
+            The authenticated user profile.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Models.SessionValidationResult.Error">
+            <summary>
+            Error message if validation failed.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Models.SessionValidationResult.ExpiresAt">
+            <summary>
+            Session expiration timestamp (UTC).
+            </summary>
+        </member>
+        <member name="T:LogAuth.Client.Models.UserProfile">
+            <summary>
+            Represents an authenticated user profile returned by the session validation service.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Models.UserProfile.UserId">
+            <summary>
+            Unique identifier for the user.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Models.UserProfile.Email">
+            <summary>
+            The user's verified email address (used as the primary username).
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Models.UserProfile.FullName">
+            <summary>
+            The user's full name.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Models.UserProfile.AvatarUrl">
+            <summary>
+            URL to the user's avatar image, if available.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Models.UserProfile.EmailVerified">
+            <summary>
+            Whether the user's email has been verified.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.Models.UserProfile.Role">
+            <summary>
+            The user's role (e.g., "admin", "manager", "user").
+            </summary>
+        </member>
+        <member name="T:LogAuth.Client.ServiceCollectionExtensions">
+            <summary>
+            Extension methods for registering the LogAuth.Client authentication services
+            in the ASP.NET Core dependency injection container.
+            </summary>
+        </member>
+        <member name="M:LogAuth.Client.ServiceCollectionExtensions.AddCompanySsoAuthentication(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Action{LogAuth.Client.SsoAuthOptions})">
+            <summary>
+            Adds the LogAuth.Client SSO authentication services to the specified <see cref="T:Microsoft.Extensions.DependencyInjection.IServiceCollection"/>.
+            </summary>
+            <param name="services">The <see cref="T:Microsoft.Extensions.DependencyInjection.IServiceCollection"/> to add services to.</param>
+            <param name="configureOptions">An optional action to configure the <see cref="T:LogAuth.Client.SsoAuthOptions"/>.</param>
+            <returns>The <see cref="T:Microsoft.Extensions.DependencyInjection.IServiceCollection"/> so that additional calls can be chained.</returns>
+        </member>
+        <member name="M:LogAuth.Client.ServiceCollectionExtensions.InitializeDatabaseAsync(Microsoft.AspNetCore.Builder.IApplicationBuilder)">
+            <summary>
+            Initializes the PostgreSQL database: creates the database if it doesn't exist
+            and enables the uuid-ossp extension. Call this during application startup.
+            </summary>
+            <param name="app">The <see cref="T:Microsoft.AspNetCore.Builder.IApplicationBuilder"/> instance.</param>
+            <returns>A task that represents the asynchronous initialization operation.</returns>
+        </member>
+        <member name="T:LogAuth.Client.SsoAuthenticationHandler">
+            <summary>
+            Custom ASP.NET Core authentication handler that validates SSO session cookies
+            against PostgreSQL using EF Core.
+            On successful validation, constructs a ClaimsPrincipal with the user's email as
+            ClaimTypes.Name and their role as ClaimTypes.Role.
+            </summary>
+        </member>
+        <member name="M:LogAuth.Client.SsoAuthenticationHandler.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{LogAuth.Client.SsoAuthOptions},Microsoft.Extensions.Logging.ILoggerFactory,System.Text.Encodings.Web.UrlEncoder,Microsoft.AspNetCore.Authentication.ISystemClock,LogAuth.Client.Data.ISessionValidationService)">
+            <summary>
+            Initializes a new instance of the <see cref="T:LogAuth.Client.SsoAuthenticationHandler"/> class.
+            </summary>
+            <param name="options">The SSO authentication options.</param>
+            <param name="logger">The logger for the handler.</param>
+            <param name="encoder">The URL encoder.</param>
+            <param name="clock">The system clock.</param>
+            <param name="sessionValidationService">The session validation service used to validate session tokens against PostgreSQL.</param>
+        </member>
+        <member name="M:LogAuth.Client.SsoAuthenticationHandler.HandleAuthenticateAsync">
+            <inheritdoc/>
+        </member>
+        <member name="T:LogAuth.Client.SsoAuthOptions">
+            <summary>
+            Configuration options for the LogAuth.Client SSO authentication library.
+            </summary>
+        </member>
+        <member name="F:LogAuth.Client.SsoAuthOptions.DefaultScheme">
+            <summary>
+            Default authentication scheme name used by the library.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.SsoAuthOptions.AuthServerBaseUrl">
+            <summary>
+            Base URL of the central authentication server (Node.js + Better Auth).
+            Example: "http://localhost:3000"
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.SsoAuthOptions.CookieName">
+            <summary>
+            Name of the session cookie issued by the auth server.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.SsoAuthOptions.SlidingExpirationThresholdMinutes">
+            <summary>
+            When the remaining session lifespan falls below this threshold (in minutes),
+            the handler may signal the client to refresh the session.
+            Default: 720 minutes (12 hours).
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.SsoAuthOptions.EnableSlidingExpiration">
+            <summary>
+            Whether to automatically attempt session refresh when approaching expiration.
+            Default: false.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.SsoAuthOptions.RoleClaimType">
+            <summary>
+            Claim type used for the user's role. Defaults to ClaimTypes.Role.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.SsoAuthOptions.NameClaimType">
+            <summary>
+            Claim type used for the user's name (email). Defaults to ClaimTypes.Name.
+            </summary>
+        </member>
+    </members>
+</doc>

@@ -1,0 +1,6 @@
+.env.local
+/memory-bank/
+/requirements/
+/.clinerules
+/global_rules.md
+/external/*client_secret*.json
