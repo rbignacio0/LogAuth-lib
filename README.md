@@ -20,7 +20,8 @@ LogAuth is a .NET 9 authentication client library and sample ASP.NET Core API. I
 | [`src/LogAuth.Client.Tests/`](src/LogAuth.Client.Tests/)   | xUnit tests                                 |
 | [`login-template/`](login-template/)                                 | Static login page assets                    |
 | [`postman/`](postman/)                                               | Postman collection and environment          |
-| [`memory-bank/`](memory-bank/)                                       | Project context and implementation notes    |
+
+| [`postman/`](postman/)                                               | Postman collection and environment          |
 | [`Dockerfile`](Dockerfile)                                           | Multi-stage Docker build                    |
 | [`deploy.ps1`](deploy.ps1)                                           | Local Docker build and deployment           |
 
@@ -349,6 +350,3 @@ Configure `AuthServer:BaseUrl` (or the environment variable `AuthServer__BaseUrl
 ## Related documentation
 
 - [Postman collection guide](postman/README.md)
-- [Project brief](memory-bank/projectbrief.md)
-- [Project context](memory-bank/productContext.md)
-- [Technical context](memory-bank/techContext.md)
