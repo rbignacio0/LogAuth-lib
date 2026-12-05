@@ -56,8 +56,8 @@ function Test-ContainerExists {
     param([string]$Name)
 
     $names = @(Invoke-Docker -DockerArgs @(
-        'ps', '-a', '--filter', "name=^/$Name$", '--format', '{{.Names}}'
-    ))
+            'ps', '-a', '--filter', "name=^/$Name$", '--format', '{{.Names}}'
+        ))
     return $names -contains $Name
 }
 
@@ -142,7 +142,12 @@ try {
     )
     $localSmtpSettingsPath = Join-Path $PSScriptRoot '.env.local'
     if (Test-Path -LiteralPath $localSmtpSettingsPath) {
-        $allowedLocalSettings = @($smtpMappings.Source) + 'SMTP_ENCRYPTION'
+        $allowedLocalSettings = @($smtpMappings.Source) + @(
+            'SMTP_ENCRYPTION',
+            'SUPABASE_ANON_KEY',
+            'SUPABASE_CALLBACK_URL',
+            'SUPABASE_PROVIDER_CALLBACK_URL'
+        )
         foreach ($line in Get-Content -LiteralPath $localSmtpSettingsPath) {
             $setting = $line.Trim()
             if ([string]::IsNullOrWhiteSpace($setting) -or $setting.StartsWith('#')) {
@@ -162,7 +167,7 @@ try {
 
             if ($value.Length -ge 2 -and
                 (($value.StartsWith('"') -and $value.EndsWith('"')) -or
-                 ($value.StartsWith("'") -and $value.EndsWith("'")))) {
+                ($value.StartsWith("'") -and $value.EndsWith("'")))) {
                 $value = $value.Substring(1, $value.Length - 2)
             }
 
@@ -201,9 +206,28 @@ try {
         $env:Supabase__AnonKey = $env:SUPABASE_ANON_KEY
     }
 
+    if ([string]::IsNullOrWhiteSpace($env:Supabase__CallbackUrl) -and
+        -not [string]::IsNullOrWhiteSpace($env:SUPABASE_CALLBACK_URL)) {
+        $env:Supabase__CallbackUrl = $env:SUPABASE_CALLBACK_URL
+    }
+
+    if ([string]::IsNullOrWhiteSpace($env:Supabase__AnonKey)) {
+        throw 'Supabase:AnonKey is not configured. Set SUPABASE_ANON_KEY in the process environment or .env.local before deploying.'
+    }
+
     $supabaseCallbackUrl = $env:Supabase__CallbackUrl
     if ([string]::IsNullOrWhiteSpace($supabaseCallbackUrl)) {
         $supabaseCallbackUrl = "http://logauth-lib.localhost:${HostPort}/auth/callback"
+    }
+
+    if ([string]::IsNullOrWhiteSpace($env:DatabaseLogging__AuditEnabled)) {
+        $env:DatabaseLogging__AuditEnabled = 'true'
+    }
+    if ([string]::IsNullOrWhiteSpace($env:DatabaseLogging__ErrorEnabled)) {
+        $env:DatabaseLogging__ErrorEnabled = 'true'
+    }
+    if ([string]::IsNullOrWhiteSpace($env:DatabaseLogging__RetentionDays)) {
+        $env:DatabaseLogging__RetentionDays = '30'
     }
 
     $env:DB_PASSWORD = $passwordText
@@ -265,6 +289,19 @@ try {
 
     if (-not $healthy) {
         throw "The app did not become ready at $healthUri within $HealthTimeoutSeconds seconds."
+    }
+
+    foreach ($assetPath in @(
+            '/assets/company-logo.png',
+            '/assets/favicon.ico',
+            '/assets/favicon.png',
+            '/assets/apple-touch-icon.png'
+        )) {
+        $assetUri = "http://127.0.0.1:${HostPort}${assetPath}"
+        $assetResponse = Invoke-WebRequest -Uri $assetUri -UseBasicParsing -TimeoutSec 5
+        if ($assetResponse.StatusCode -ne 200 -or $assetResponse.RawContentLength -le 0) {
+            throw "Static asset '$assetPath' is missing or empty at $assetUri."
+        }
     }
 
     if ($renamedPreviousContainer) {

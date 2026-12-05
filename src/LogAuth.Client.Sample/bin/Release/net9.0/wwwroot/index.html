@@ -5,14 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LogAuth SSO Login</title>
     <meta name="description" content="Single Sign-On login page with email/passkey, Google, and Facebook authentication">
-    <link rel="icon" href="assets/company-logo.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="css/style.css?v=20261127-compact-login">
+    <link rel="icon" href="assets/favicon.ico" sizes="any">
+    <link rel="icon" href="assets/favicon.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="stylesheet" href="css/style.css?v=20261128-disabled-buttons">
 </head>
 <body>
     <main class="login-container">
         <div class="login-card">
             <div class="login-header">
-                <img src="assets/company-logo.svg" alt="LogAuth logo" class="company-logo" onerror="this.style.display='none'">
+                <img src="assets/company-logo.png" alt="LogAuth logo" class="company-logo" onerror="this.style.display='none'">
                 <h1>Sign in to LogAuth</h1>
                 <p class="login-subtitle">Choose your sign-in method</p>
             </div>
@@ -31,14 +33,14 @@
                     <div class="passkey-actions" id="passkeyActions" style="display: none;">
                         <div class="form-group">
                             <label for="passkeyInput" class="form-label">6-Digit Passkey</label>
-                            <input type="text" id="passkeyInput" class="form-input" placeholder="123456" inputmode="numeric" autocomplete="one-time-code">
+                            <input type="text" id="passkeyInput" class="form-input" placeholder="123456" inputmode="numeric" autocomplete="one-time-code" disabled>
                         </div>
                         <button type="button" class="btn-primary btn-block" id="btnLoginWithPasskey" disabled>
                             Sign in with Passkey
                         </button>
                     </div>
 
-                    <button type="button" class="btn-secondary btn-block" id="btnRequestPasskey">
+                    <button type="button" class="btn-secondary btn-block" id="btnRequestPasskey" disabled>
                         Request Passkey
                     </button>
 
@@ -87,7 +89,7 @@
                             <input type="email" id="accountEmail" class="form-input" placeholder="john@example.com" style="padding: 10px 12px; font-size: 14px;" required>
                         </div>
                         <p id="createAccountStatus" class="status-message" style="margin: 0; font-size: 13px; display: none;"></p>
-                        <button type="button" id="btnCreateAccount" style="padding: 12px; border: none; border-radius: var(--radius-md); font-size: 14px; font-weight: 600; cursor: pointer; background: var(--color-primary); color: #ffffff; transition: var(--transition); margin-top: 4px;">
+                        <button type="button" id="btnCreateAccount" class="btn-create-account" disabled>
                             Create Account
                         </button>
                         <p id="createAccountLoginLink" style="margin-top: 12px; font-size: 13px; color: var(--color-text-secondary); text-align: center; display: none;">
@@ -108,6 +110,6 @@
         </div>
     </main>
 
-    <script src="js/auth.js?v=20261128-passkey-paste-spacing"></script>
+    <script src="js/auth.js?v=20261128-button-validation"></script>
 </body>
 </html>

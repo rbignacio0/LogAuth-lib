@@ -316,7 +316,7 @@
             passkey requests, and passkey-based login.
             </summary>
         </member>
-        <member name="M:LogAuth.Client.Data.RegistrationService.#ctor(LogAuth.Client.Data.AuthDbContext,LogAuth.Client.Data.IPasskeyService,LogAuth.Client.Data.IPasskeyEmailSender,Microsoft.Extensions.Logging.ILogger{LogAuth.Client.Data.RegistrationService})">
+        <member name="M:LogAuth.Client.Data.RegistrationService.#ctor(LogAuth.Client.Data.AuthDbContext,LogAuth.Client.Data.IPasskeyService,LogAuth.Client.Data.IPasskeyEmailSender,LogAuth.Client.Data.IDatabaseAuthEventLogger,Microsoft.Extensions.Options.IOptions{LogAuth.Client.Data.PasskeyEmailOptions},Microsoft.Extensions.Logging.ILogger{LogAuth.Client.Data.RegistrationService})">
             <summary>
             Initializes a new instance of the <see cref="T:LogAuth.Client.Data.RegistrationService"/> class.
             </summary>
@@ -418,6 +418,16 @@
             The user's email address.
             </summary>
         </member>
+        <member name="P:LogAuth.Client.DTOs.RegisterResponse.EmailVerificationSent">
+            <summary>
+            Indicates whether the verification email was sent.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.RegisterResponse.AccountDeleted">
+            <summary>
+            Indicates whether the user account was deleted after verification email delivery failed.
+            </summary>
+        </member>
         <member name="P:LogAuth.Client.DTOs.RegisterResponse.Error">
             <summary>
             Error message if registration failed.
@@ -441,6 +451,11 @@
         <member name="P:LogAuth.Client.DTOs.RequestPasskeyResponse.Success">
             <summary>
             Indicates whether the passkey request was handled successfully.
+            </summary>
+        </member>
+        <member name="P:LogAuth.Client.DTOs.RequestPasskeyResponse.RequiresEmailVerification">
+            <summary>
+            Indicates that the user must verify their email before requesting a passkey.
             </summary>
         </member>
         <member name="P:LogAuth.Client.DTOs.RequestPasskeyResponse.Message">

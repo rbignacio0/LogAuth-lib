@@ -33,6 +33,10 @@
     const linkToCreateAccountFromPasskey = document.getElementById('linkToCreateAccountFromPasskey');
     const linkToSignInFromCreate = document.getElementById('linkToSignInFromCreate');
     const linkToPasskeyLoginFromCreate = document.getElementById('linkToPasskeyLoginFromCreate');
+    let requestingPasskey = false;
+    let loggingIn = false;
+    let loginSucceeded = false;
+    let creatingAccount = false;
 
     function showStatus(elementId, message, type = 'info') {
         const el = document.getElementById(elementId);
@@ -60,6 +64,24 @@
         return /^\d{6}$/.test(code);
     }
 
+    function updateRequestPasskeyButton() {
+        btnRequestPasskey.disabled = requestingPasskey || !isValidEmail(emailInput.value.trim());
+    }
+
+    function updatePasskeyLoginButton() {
+        const email = emailInput.value.trim();
+        const passkey = passkeyInput.value.replace(/\s/g, '').trim();
+        btnLoginWithPasskey.disabled =
+            loggingIn || loginSucceeded || !isValidEmail(email) || !isValidPasskey(passkey);
+    }
+
+    function updateCreateAccountButton() {
+        btnCreateAccount.disabled =
+            creatingAccount ||
+            !firstNameInput.value.trim() ||
+            !lastNameInput.value.trim() ||
+            !isValidEmail(accountEmailInput.value.trim());
+    }
 
     async function requestPasskey() {
         const email = emailInput.value.trim();
@@ -69,7 +91,8 @@
             return;
         }
 
-        btnRequestPasskey.disabled = true;
+        requestingPasskey = true;
+        updateRequestPasskeyButton();
         btnRequestPasskey.textContent = 'Requesting...';
         showStatus('passkeyStatus', '', 'info');
         newAccountPrompt.hidden = true;
@@ -87,14 +110,14 @@
                 if (data.requiresEmailVerification) {
                     passkeyActions.style.display = 'none';
                     passkeyInput.value = '';
-                    btnLoginWithPasskey.disabled = true;
+                    updatePasskeyLoginButton();
                     showStatus('passkeyStatus', data.message || 'Please verify your email address before requesting a passkey.', 'success');
                     newAccountPrompt.hidden = true;
                     return;
                 }
 
                 passkeyActions.style.display = 'block';
-                btnLoginWithPasskey.disabled = false;
+                updatePasskeyLoginButton();
                 showStatus('passkeyStatus', data.message || 'If an account exists for this address, a passkey has been emailed.', 'success');
                 newAccountPrompt.hidden = false;
             } else {
@@ -104,7 +127,8 @@
             console.error('Error requesting passkey:', error);
             showStatus('passkeyStatus', 'Network error. Please try again.', 'error');
         } finally {
-            btnRequestPasskey.disabled = false;
+            requestingPasskey = false;
+            updateRequestPasskeyButton();
             btnRequestPasskey.textContent = 'Request Passkey';
         }
     }
@@ -123,7 +147,8 @@
             return;
         }
 
-        btnLoginWithPasskey.disabled = true;
+        loggingIn = true;
+        updatePasskeyLoginButton();
         btnLoginWithPasskey.textContent = 'Signing in...';
         showStatus('passkeyStatus', '', 'info');
 
@@ -138,6 +163,8 @@
             const data = await response.json();
 
             if (data.success) {
+                loginSucceeded = true;
+                updatePasskeyLoginButton();
                 showStatus('passkeyStatus', 'Sign-in successful! Redirecting...', 'success');
                 console.log('User profile:', data.user);
                 setTimeout(() => {
@@ -150,7 +177,8 @@
             console.error('Error during passkey login:', error);
             showStatus('passkeyStatus', 'Network error. Please try again.', 'error');
         } finally {
-            btnLoginWithPasskey.disabled = false;
+            loggingIn = false;
+            updatePasskeyLoginButton();
             btnLoginWithPasskey.textContent = 'Sign in with Passkey';
         }
     }
@@ -170,7 +198,8 @@
             return;
         }
 
-        btnCreateAccount.disabled = true;
+        creatingAccount = true;
+        updateCreateAccountButton();
         btnCreateAccount.textContent = 'Creating...';
         createAccountStatus.style.display = 'none';
         createAccountLoginLink.style.display = 'none';
@@ -204,7 +233,8 @@
             console.error('Error creating account:', error);
             showCreateAccountStatus('Network error. Please try again.', 'error');
         } finally {
-            btnCreateAccount.disabled = false;
+            creatingAccount = false;
+            updateCreateAccountButton();
             btnCreateAccount.textContent = 'Create Account';
         }
     }
@@ -252,6 +282,7 @@
         if (emailInput) {
             emailInput.addEventListener('input', function () {
                 const email = emailInput.value.trim();
+                updateRequestPasskeyButton();
                 if (isValidEmail(email)) {
                     passkeyActions.style.display = 'block';
                     passkeyInput.disabled = false;
@@ -259,20 +290,29 @@
                     passkeyActions.style.display = 'none';
                     passkeyInput.disabled = true;
                     passkeyInput.value = '';
-                    btnLoginWithPasskey.disabled = true;
                     showStatus('passkeyStatus', '', 'info');
                 }
+                updatePasskeyLoginButton();
             });
         }
 
         if (passkeyInput) {
             passkeyInput.addEventListener('input', function () {
                 passkeyInput.value = passkeyInput.value.replace(/\s/g, '').slice(0, 6);
-                const passkey = passkeyInput.value;
-                btnLoginWithPasskey.disabled = !isValidPasskey(passkey);
+                updatePasskeyLoginButton();
                 showStatus('passkeyStatus', '', 'info');
             });
         }
+
+        [firstNameInput, lastNameInput, accountEmailInput].forEach(input => {
+            if (input) {
+                input.addEventListener('input', updateCreateAccountButton);
+            }
+        });
+
+        updateRequestPasskeyButton();
+        updatePasskeyLoginButton();
+        updateCreateAccountButton();
 
         if (btnRequestPasskey) {
             btnRequestPasskey.addEventListener('click', requestPasskey);

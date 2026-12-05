@@ -7,23 +7,23 @@ LogAuth is a .NET 9 authentication client library and sample ASP.NET Core API. I
 - ASP.NET Core authentication integration with role claims
 - PostgreSQL-backed users, sessions, OAuth accounts, and one-time passkeys
 - Six-digit passkeys with a 10-minute expiration and SMTP email delivery on passkey requests
-- Login template with same-origin passkey and Supabase OAuth flows, plus a replaceable post-login welcome page
+- Login template with JFIF-derived PNG/ICO branding, same-origin passkey and Supabase OAuth flows, plus a replaceable post-login welcome page
 - Swagger UI and a Postman collection for API validation
 - Local Docker deployment script
 
 ## Repository layout
 
-| Path                                                                 | Description                                 |
-| -------------------------------------------------------------------- | ------------------------------------------- |
+| Path                                                       | Description                                 |
+| ---------------------------------------------------------- | ------------------------------------------- |
 | [`src/LogAuth.Client/`](src/LogAuth.Client/)               | Reusable .NET authentication library        |
 | [`src/LogAuth.Client.Sample/`](src/LogAuth.Client.Sample/) | ASP.NET Core sample API and login page host |
 | [`src/LogAuth.Client.Tests/`](src/LogAuth.Client.Tests/)   | xUnit tests                                 |
-| [`login-template/`](login-template/)                                 | Static login page assets                    |
-| [`postman/`](postman/)                                               | Postman collection and environment          |
+| [`login-template/`](login-template/)                       | Static login page assets                    |
+| [`postman/`](postman/)                                     | Postman collection and environment          |
 
-| [`postman/`](postman/)                                               | Postman collection and environment          |
-| [`Dockerfile`](Dockerfile)                                           | Multi-stage Docker build                    |
-| [`deploy.ps1`](deploy.ps1)                                           | Local Docker build and deployment           |
+| [`postman/`](postman/) | Postman collection and environment |
+| [`Dockerfile`](Dockerfile) | Multi-stage Docker build |
+| [`deploy.ps1`](deploy.ps1) | Local Docker build and deployment |
 
 ## Requirements
 
@@ -55,7 +55,13 @@ The sample expects PostgreSQL to be reachable at `localhost:5433` when running o
 
 The local URL is printed by ASP.NET Core at startup. Swagger is available at `/swagger` when the app is running in the Development environment.
 
-The sign-in page is at `/`. After successful passkey or Google/Facebook sign-in, users are sent to `/welcome.html`. Replace `login-template/welcome.html` with your application's landing page; the sample project and Docker publish include files from `login-template/` in `wwwroot`.
+The sign-in page is at `/`. After successful passkey or Google/Facebook sign-in, users are sent to `/welcome.html`. Replace `login-template/welcome.html` with your application's landing page; the sample project and Docker publish include files from `login-template/` in `wwwroot`. The header uses `login-template/assets/company-logo.png`, and the page includes transparent ICO, PNG, and Apple touch favicon assets generated from `docs/specs/img.company-logo.jfif`.
+
+Regenerate branding assets with:
+
+```powershell
+python .\login-template\convert_logo.py
+```
 
 The **Request Passkey** button is enabled only for a valid email address. **Sign in with Passkey** requires a valid email and six-digit passkey, and **Create Account** requires first name, last name, and a valid email. The Google and Facebook buttons remain available independently. These enabled/disabled states are covered by the login UI tests:
 
@@ -100,27 +106,27 @@ The sample uses environment variables for database credentials and SMTP settings
 
 ### Passkey email (SMTP)
 
-| Variable             | Default    | Description                                                   |
-| -------------------- | ---------- | ------------------------------------------------------------- |
-| `Email__SmtpHost`    | —          | SMTP hostname; required for passkey email                     |
-| `Email__SmtpPort`    | `587`      | SMTP port                                                     |
-| `Email__EnableSsl`   | `true`     | Enable TLS for SMTP                                           |
-| `Email__Username`    | —          | SMTP authentication username                                  |
-| `Email__Password`    | —          | SMTP authentication password                                  |
-| `Email__FromAddress` | —          | Valid sender address; required for passkey email              |
-| `Email__FromName`    | `LogAuth`  | Sender display name                                           |
-| `Email__SmtpBoxApiKey` | —        | SMTPBox API key for authentication and delivery tracking     |
-| `Email__SmtpBoxInboxId` | —       | SMTPBox inbox ID to associate emails with a specific inbox    |
+| Variable                     | Default                              | Description                                                                                                                          |
+| ---------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `Email__SmtpHost`            | —                                    | SMTP hostname; required for passkey email                                                                                            |
+| `Email__SmtpPort`            | `587`                                | SMTP port                                                                                                                            |
+| `Email__EnableSsl`           | `true`                               | Enable TLS for SMTP                                                                                                                  |
+| `Email__Username`            | —                                    | SMTP authentication username                                                                                                         |
+| `Email__Password`            | —                                    | SMTP authentication password                                                                                                         |
+| `Email__FromAddress`         | —                                    | Valid sender address; required for passkey email                                                                                     |
+| `Email__FromName`            | `LogAuth`                            | Sender display name                                                                                                                  |
+| `Email__SmtpBoxApiKey`       | —                                    | SMTPBox API key for authentication and delivery tracking                                                                             |
+| `Email__SmtpBoxInboxId`      | —                                    | SMTPBox inbox ID to associate emails with a specific inbox                                                                           |
 | `Email__VerificationBaseUrl` | `http://localhost:8085/verify-email` | Absolute LogAuth verification-link endpoint; local Docker deployment sets this to `http://logauth-lib.localhost:<port>/verify-email` |
 
 ### Supabase Google and Facebook sign-in
 
 The sample starts OAuth at `/auth/google` or `/auth/facebook`, keeps the PKCE verifier in a short-lived protected, HttpOnly cookie, and handles the Supabase callback at `/auth/callback`. The authorization-code exchange and Supabase user lookup happen on the server. Only a Supabase user with a confirmed email is linked to a local user and issued a `LogAuth.Client` session. The browser never receives Supabase access tokens.
 
-| Variable | Description |
-| -------- | ----------- |
-| `Supabase__Url` | Supabase project URL or REST API URL ending in `/rest/v1/`; the sample normalizes either form to the project root for Auth API calls |
-| `Supabase__AnonKey` | Supabase anon/publishable key; supply it through the environment and do not commit it |
+| Variable                | Description                                                                                                                                              |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Supabase__Url`         | Supabase project URL or REST API URL ending in `/rest/v1/`; the sample normalizes either form to the project root for Auth API calls                     |
+| `Supabase__AnonKey`     | Supabase anon/publishable key; supply it through the environment and do not commit it                                                                    |
 | `Supabase__CallbackUrl` | Absolute app callback URL registered in Supabase's redirect URL allow-list; `deploy.ps1` defaults to `http://logauth-lib.localhost:<port>/auth/callback` |
 
 Enable Google and Facebook under Supabase Auth providers. In each provider's console, register Supabase's provider callback URL (`https://<project-ref>.supabase.co/auth/v1/callback`). In Supabase Auth URL configuration, allow-list the LogAuth app callback URL above. `redirectTo` in the Supabase flow is the app callback, not the provider callback URL.
@@ -158,17 +164,27 @@ $env:SUPABASE_ANON_KEY = "<your-supabase-anon-key>"
 .\deploy.ps1
 ```
 
+The key can also be stored in the ignored repository-root `.env.local` file:
+
+```text
+SUPABASE_ANON_KEY=<your-supabase-anon-key>
+SUPABASE_PROVIDER_CALLBACK_URL=https://cmzaefkowoheteqnnbpe.supabase.co/auth/v1/callback
+SUPABASE_CALLBACK_URL=http://logauth-lib.localhost:8085/auth/callback
+```
+
+`SUPABASE_PROVIDER_CALLBACK_URL` is configured in Google/Facebook provider consoles. `SUPABASE_CALLBACK_URL` is the LogAuth app callback allow-listed in Supabase URL Configuration.
+
 For a direct local run, set `Supabase__AnonKey` and `Supabase__CallbackUrl` in the process environment. OAuth endpoints return a configuration error if either required value is missing/invalid.
 
 ### Database audit and error logs
 
 The sample enables database audit and error logs by default. They are stored separately in `auth_audit_logs` and `auth_error_logs`. Audit entries cover registration, passkey request/sign-in outcomes, and email verification/resend outcomes. There are no administrative endpoints in this sample, so it does not produce admin-action entries.
 
-| Variable | Default | Description |
-| -------- | ------- | ----------- |
-| `DatabaseLogging__AuditEnabled` | `true` | Enable or disable audit event persistence |
-| `DatabaseLogging__ErrorEnabled` | `true` | Enable or disable sanitized error persistence |
-| `DatabaseLogging__RetentionDays` | `30` | Delete records older than this many days; minimum is 30 |
+| Variable                         | Default | Description                                             |
+| -------------------------------- | ------- | ------------------------------------------------------- |
+| `DatabaseLogging__AuditEnabled`  | `true`  | Enable or disable audit event persistence               |
+| `DatabaseLogging__ErrorEnabled`  | `true`  | Enable or disable sanitized error persistence           |
+| `DatabaseLogging__RetentionDays` | `30`    | Delete records older than this many days; minimum is 30 |
 
 Audit records store event type, outcome, optional user ID, and UTC timestamp. Error records store operation, exception type, optional user ID, and UTC timestamp. Emails, passkeys, verification tokens, exception messages, and stack traces are not stored in these tables. Cleanup runs at startup and every 24 hours. Override the environment variables to switch either log type off independently; the retention setting applies to both tables.
 
@@ -194,28 +210,29 @@ The passkey is delivered by email and is intentionally not returned by the endpo
 
 ### Authentication server
 
-| Setting | Description |
-| ------- | ----------- |
+| Setting               | Description                                                              |
+| --------------------- | ------------------------------------------------------------------------ |
 | `AuthServer__BaseUrl` | Existing auth-server base URL used by the sample's SSO validation client |
 
 Google and Facebook OAuth settings are documented in [Supabase Google and Facebook sign-in](#supabase-google-and-facebook-sign-in) above. Provider client credentials are configured in Supabase; the LogAuth application only needs its Supabase project URL, anon/publishable key, and app callback URL.
 
 #### Email verification
+
 Accounts created through `POST /api/v1/register` start with `email_verified = false`. The emailed one-time token must be confirmed via `POST /api/v1/verify-email` before the account can request or use a passkey. Google/Facebook sign-in instead requires a confirmed Supabase email; the OAuth callback maps that verified identity to a local account and marks it verified. Protected endpoints require the `email_verified` claim via the `RequireVerifiedEmail` authorization policy.
 
 The verification token expires after 24 hours.
 
 ## API endpoints
 
-| Method | Path                             | Description                                        |
-| ------ | -------------------------------- | -------------------------------------------------- |
-| `POST` | `/api/v1/register`        | Register a user and send an email verification token (no passkey issued until verified) |
-| `GET` | `/verify-email` | Display a confirmation page from an email link; does not update the database |
-| `POST` | `/api/v1/verify-email`    | Verify a user's email address using a one-time verification token; updates `email_verified` |
-| `POST` | `/api/v1/request-passkey` | Request an emailed passkey for an existing, verified account    |
-| `POST` | `/api/v1/login-with-passkey` | Authenticate with an email and passkey (requires verified email) |
-| `GET`  | `/api/v1/test-auth`       | Validate the session cookie (protected, requires verified email) |
-| `GET`  | `/api/v1/test-auth/unauthorized` | Test the unauthorized response                     |
+| Method | Path                             | Description                                                                                 |
+| ------ | -------------------------------- | ------------------------------------------------------------------------------------------- |
+| `POST` | `/api/v1/register`               | Register a user and send an email verification token (no passkey issued until verified)     |
+| `GET`  | `/verify-email`                  | Display a confirmation page from an email link; does not update the database                |
+| `POST` | `/api/v1/verify-email`           | Verify a user's email address using a one-time verification token; updates `email_verified` |
+| `POST` | `/api/v1/request-passkey`        | Request an emailed passkey for an existing, verified account                                |
+| `POST` | `/api/v1/login-with-passkey`     | Authenticate with an email and passkey (requires verified email)                            |
+| `GET`  | `/api/v1/test-auth`              | Validate the session cookie (protected, requires verified email)                            |
+| `GET`  | `/api/v1/test-auth/unauthorized` | Test the unauthorized response                                                              |
 
 The request-passkey endpoint accepts a JSON body such as:
 

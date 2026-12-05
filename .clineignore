@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+vendor/
+venv/
+.venv/
+__pycache__/
+
+# Build & Framework Caches
+dist/
+build/
+out/
+.next/
+.nuxt/
+.cache/
+.turbo/
+coverage/
+
+# Lockfiles & Generated Bundles
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+bun.lockb
+poetry.lock
+Cargo.lock
+*.min.js
+*.min.css
+*.map
+
+# Secrets & Local Env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs, Local DBs & Binaries
+*.log
+logs/
+*.sqlite
+*.db
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.mp4
+*.pdf
+*.zip
+
+# Git & OS
+.git/
+.DS_Store

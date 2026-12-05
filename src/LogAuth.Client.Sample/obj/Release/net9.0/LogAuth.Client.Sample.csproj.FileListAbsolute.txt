@@ -56,9 +56,6 @@ D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\obj\Release\net9.0\scopedcss\b
 D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\obj\Release\net9.0\compressed\t7le1vu5c4-{0}-h37mrjm5bi-h37mrjm5bi.gz
 D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\obj\Release\net9.0\compressed\szl4c0tpo4-{0}-2jb215ruje-2jb215ruje.gz
 D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\obj\Release\net9.0\compressed\qv6yg397mi-{0}-thn7kn35bf-thn7kn35bf.gz
-D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\obj\Release\net9.0\compressed\vlzpuflsqu-{0}-75tjqm7015-75tjqm7015.gz
-D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\obj\Release\net9.0\compressed\b1vzhihiz2-{0}-js2av4vzy0-js2av4vzy0.gz
-D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\obj\Release\net9.0\compressed\bll2eq11m3-{0}-rh4f4waf4x-rh4f4waf4x.gz
 D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\obj\Release\net9.0\compressed\j5dywo4ie0-{0}-i6mx0gvn8y-i6mx0gvn8y.gz
 D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\obj\Release\net9.0\staticwebassets.build.json
 D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\obj\Release\net9.0\staticwebassets.build.json.cache
@@ -71,3 +68,17 @@ D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\obj\Release\net9.0\refint\LogA
 D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\obj\Release\net9.0\LogAuth.Client.Sample.pdb
 D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\obj\Release\net9.0\LogAuth.Client.Sample.genruntimeconfig.cache
 D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\obj\Release\net9.0\ref\LogAuth.Client.Sample.dll
+D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\bin\Release\net9.0\wwwroot\assets\apple-touch-icon.png
+D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\bin\Release\net9.0\wwwroot\assets\company-logo.png
+D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\bin\Release\net9.0\wwwroot\assets\favicon.ico
+D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\bin\Release\net9.0\wwwroot\assets\favicon.png
+D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\bin\Release\net9.0\wwwroot\convert_logo.py
+D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\bin\Release\net9.0\wwwroot\tests\auth-ui.test.js
+D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\bin\Release\net9.0\wwwroot\assets\favicon.ico.gz
+D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\bin\Release\net9.0\wwwroot\tests\auth-ui.test.js.gz
+D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\obj\Release\net9.0\LogAuth.Client.Sample.sourcelink.json
+D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\obj\Release\net9.0\compressed\846gi984ce-{0}-h37d2hadec-h37d2hadec.gz
+D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\obj\Release\net9.0\compressed\vlzpuflsqu-{0}-v818y8sw41-v818y8sw41.gz
+D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\obj\Release\net9.0\compressed\b1vzhihiz2-{0}-0o5j1srrez-0o5j1srrez.gz
+D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\obj\Release\net9.0\compressed\bll2eq11m3-{0}-irx4clpnxy-irx4clpnxy.gz
+D:\PROJECTS\LogAuth-lib\src\LogAuth.Client.Sample\obj\Release\net9.0\compressed\9rliakhy5v-{0}-7269ljuxd6-7269ljuxd6.gz

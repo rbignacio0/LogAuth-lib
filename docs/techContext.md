@@ -1,12 +1,14 @@
 # Tech Context: LogAuth.Client
 
 ## Languages & Frameworks
+
 - .NET 9 / C# 13
 - ASP.NET Core (Minimal APIs)
 - Vanilla HTML5, CSS3, JavaScript (ES6+)
 - SQL (PostgreSQL)
 
 ## NuGet Package
+
 - Package ID: `LogAuth.Client`
 - Project: `src/LogAuth.Client/LogAuth.Client.csproj`
 - Target framework: `net9.0`
@@ -15,6 +17,7 @@
 - The sample API, login template, Supabase OAuth endpoints, and Docker deployment are not part of the library package.
 
 ## Key NuGet Packages
+
 - Microsoft.AspNetCore.Authentication (authentication handler base)
 - Microsoft.Extensions.Http (IHttpClientFactory)
 - Microsoft.EntityFrameworkCore and Microsoft.EntityFrameworkCore.Relational 9.0.2
@@ -23,6 +26,7 @@
 - xUnit, Moq (testing)
 
 ## Project Structure
+
 ```text
 LogAuth-lib/
 ├── docs/                 # Technical context and implementation notes
@@ -43,6 +47,7 @@ LogAuth-lib/
 ```
 
 ## Configuration Patterns
+
 - Secrets via environment variables (never hardcoded)
 - `SsoAuthOptions` class for library configuration
 - `appsettings.json` for sample app configuration
@@ -50,15 +55,16 @@ LogAuth-lib/
 - `Supabase__Url`, `Supabase__AnonKey`, and `Supabase__CallbackUrl` for Supabase OAuth; the callback is an app URL
 - PostgreSQL variables: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`
 - SMTP passkey email variables: `Email__SmtpHost`, `Email__SmtpPort`, `Email__EnableSsl`, `Email__Username`, `Email__Password`, `Email__FromAddress`, `Email__FromName`
-- Local Docker SMTP setup: `deploy.ps1` optionally reads `SMTP_*`, `SMTPBOX_*`, and `SMTP_ENCRYPTION` values from root `.env.local`; this local secret file is excluded by `.gitignore` and `.dockerignore`.
+- Local Docker secrets: `deploy.ps1` optionally reads `SMTP_*`, `SMTPBOX_*`, `SMTP_ENCRYPTION`, `SUPABASE_ANON_KEY`, `SUPABASE_CALLBACK_URL`, and `SUPABASE_PROVIDER_CALLBACK_URL` values from root `.env.local`; this local secret file is excluded by `.gitignore` and `.dockerignore`. Deployment requires a non-empty Supabase anon/publishable key. The provider callback is for Supabase/Google/Facebook configuration; the app callback is passed to LogAuth as `Supabase__CallbackUrl`.
 - AOL SMTP uses port 587 with STARTTLS (`SMTP_ENCRYPTION=tls`); port 465 implicit TLS is not supported.
 - Verification-link base URL: `Email__VerificationBaseUrl`; local Docker deployment sets this to the LogAuth `/verify-email` page
 - Database logging variables: `DatabaseLogging__AuditEnabled`, `DatabaseLogging__ErrorEnabled`, and `DatabaseLogging__RetentionDays` (minimum 30 days)
 - Postman environment variables for test configuration
-- Docker deployment publishes the API on `127.0.0.1:8085` without changing the existing nginx container
+- Docker deployment publishes the API on `127.0.0.1:8085` without changing the existing nginx container. Readiness checks include the Swagger document and the four login branding assets.
 
 ## Login and OAuth Flow
-- ASP.NET Core serves `login-template` from `wwwroot` with default-file and static-file middleware.
+
+- ASP.NET Core serves `login-template` from `wwwroot` with default-file and static-file middleware. The login branding consists of `assets/company-logo.png`, `assets/favicon.ico`, `assets/favicon.png`, and `assets/apple-touch-icon.png`, derived from `docs/specs/img.company-logo.jfif` by `login-template/convert_logo.py`.
 - Successful passkey and Supabase OAuth sign-in navigate to `/welcome.html`; replace `login-template/welcome.html` with the consuming app's landing page.
 - Login UI disables passkey request until email is valid, passkey login until email and six-digit code are valid, and account creation until names and email are valid.
 - Email/passkey API calls use relative `/api/v1/...` URLs and therefore go to the same origin that serves the login page.
@@ -78,6 +84,7 @@ LogAuth-lib/
 - Configure Google/Facebook provider credentials in Supabase. Provider consoles register `https://<project-ref>.supabase.co/auth/v1/callback`; Supabase's redirect allow-list separately includes the LogAuth `/auth/callback`.
 
 ## Database Schema (PostgreSQL)
+
 - `users` table: id (UUID PK), email (unique), full_name, avatar_url, email_verified, role, created_at, `email_verification_token` (varchar 255, nullable), `email_verification_token_expires_at` (timestamptz, nullable)
 - Database audit/error tables are `auth_audit_logs` and `auth_error_logs`; stored log fields are sanitized and retention cleanup runs at startup and every 24 hours.
 - `oauth_accounts` table: id, user_id, provider, provider_account_id, created_at

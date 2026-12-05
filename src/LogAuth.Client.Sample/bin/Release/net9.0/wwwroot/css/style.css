@@ -361,13 +361,39 @@ body {
     color: var(--color-text-primary);
 }
 
-.btn-secondary:hover {
+.btn-secondary:hover:not(:disabled) {
     background-color: #f9fafb;
     border-color: var(--color-text-secondary);
 }
 
-.btn-secondary:active {
+.btn-secondary:active:not(:disabled) {
     transform: translateY(-1px);
+}
+
+.btn-secondary:disabled {
+    color: var(--color-divider-text);
+    background-color: var(--color-border);
+    border-color: var(--color-border);
+    cursor: not-allowed;
+}
+
+.btn-create-account {
+    padding: 12px;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--color-primary);
+    color: #ffffff;
+    transition: var(--transition);
+    margin-top: 4px;
+}
+
+.btn-create-account:disabled {
+    background-color: var(--color-border);
+    color: var(--color-divider-text);
+    cursor: not-allowed;
 }
 
 /* Status Messages */

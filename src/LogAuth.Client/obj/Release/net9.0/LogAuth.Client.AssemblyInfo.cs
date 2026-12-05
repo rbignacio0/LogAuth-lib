@@ -16,7 +16,7 @@ using System.Reflection;
     "er Auth authentication server. Resolves User.Identity.Name to the user\'s verifie" +
     "d email and supports RBAC via ClaimTypes.Role."))]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3477ee1131c1fd0bfb3a2ce58b7b726ea96e9935")]
 [assembly: System.Reflection.AssemblyProductAttribute("LogAuth.Client")]
 [assembly: System.Reflection.AssemblyTitleAttribute("LogAuth.Client")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -14,3 +14,4 @@ D:\PROJECTS\LogAuth-lib\src\LogAuth.Client\obj\Release\net9.0\LogAuth.Client.xml
 D:\PROJECTS\LogAuth-lib\src\LogAuth.Client\obj\Release\net9.0\LogAuth.Client.pdb
 D:\PROJECTS\LogAuth-lib\src\LogAuth.Client\obj\Release\net9.0\LogAuth.Client.genruntimeconfig.cache
 D:\PROJECTS\LogAuth-lib\src\LogAuth.Client\obj\Release\net9.0\ref\LogAuth.Client.dll
+D:\PROJECTS\LogAuth-lib\src\LogAuth.Client\obj\Release\net9.0\LogAuth.Client.sourcelink.json
